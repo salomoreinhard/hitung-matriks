@@ -2,9 +2,6 @@
 
 Kalkulator aljabar linear berbasis web untuk menghitung RREF, determinan, invers, dan sistem persamaan linear (SPL). Setiap hasil ditampilkan bersama langkah-langkahnya.
 
-**Salomo Reinhard - 140810250034**  
-Proyek Aljabar Linier - Kelas B - 2026
-
 ## Buka aplikasi
 
 Link: (menyusul)
