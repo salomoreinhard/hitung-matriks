@@ -57,7 +57,7 @@ export default function () {
   <nav><span class="merek"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6H7v36h7M34 6h7v36h-7"/><circle cx="16" cy="15" r="3.6"/><circle cx="24" cy="24" r="3.6"/><circle cx="32" cy="33" r="3.6"/></svg>Hitung Matriks</span></nav>
   <div class="hero">
     <div class="teks">
-      <span class="cap">TUGAS BESAR ALJABAR LINEAR</span>
+      <span class="cap">PROYEK ALJABAR LINEAR</span>
       <h1>Hitung Matriks</h1>
       <div class="semboyan">Tinggal pilih, masukin angka, beres.</div>
       <p>Alat bantu hitung RREF, determinan, invers, sama SPL (maks. 4 persamaan 5 variabel), lengkap sama urutan OBE-nya.</p>
