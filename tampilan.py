@@ -51,61 +51,22 @@ def teks_matriks(A):
     return "\n".join(hasil)
 
 
-def kurung(A, pisah=-1, jeda=0):
+def kurung(A, pisah=-1):
     isi = ""
     for i in range(len(A)):
         for j in range(len(A[i])):
             atribut = ""
             if j == pisah:
                 atribut += ' class="pisah"'
-            if jeda > 0:
-                atribut += f' style="animation-delay:{(i + j) * jeda:.2f}s"'
             isi += f"<span{atribut}>{A[i][j]}</span>"
     return f'<div class="kurung" style="grid-template-columns:repeat({len(A[0])},auto)">{isi}</div>'
 
 
-# namanya dibuat beda terus supaya browser memutar animasinya lagi setiap kali Hitung ditekan
-def nama_animasi():
-    if "animasi" not in st.session_state:
-        st.session_state["animasi"] = 0
-    st.session_state["animasi"] += 1
-    return "gerak" + str(st.session_state["animasi"])
-
-
-def gelombang(A, label=""):
-    nama = nama_animasi()
-    st.html(f"""<style>
-        @keyframes {nama} {{ from {{ opacity: 0; transform: translateY(12px) scale(.7) }} }}
-        .{nama} span {{ animation: {nama} .45s var(--pantul) backwards }}
-        </style>
-        <div class="hasil {nama}">{label}{kurung(A, jeda=0.09)}</div>""")
-
-
-def animasi_contoh(menu, data):
-    nama = nama_animasi()
-    gaya = f"@keyframes {nama} {{ from {{ opacity: 0; transform: translateY(-10px) scale(.5) }} }}\n"
-    jeda = 0
-    for i in range(len(data)):
-        for j in range(len(data[i])):
-            kotak = f".st-key-{menu}_{i}_{j} input"
-            gaya += f"{kotak} {{ animation: {nama} .35s var(--pantul) {jeda:.2f}s backwards }}\n"
-            jeda += 0.06
-    st.html(f"<style>{gaya}</style>")
-
-
-def getar(elemen, warna=""):
-    nama = nama_animasi()
-    st.html(f"""<style>
-        @keyframes {nama} {{
-            20%, 60% {{ transform: translateX(-7px) }}
-            40%, 80% {{ transform: translateX(7px) }}
-        }}
-        {elemen} {{ animation: {nama} .45s ease-in-out !important; {warna} }}
-        </style>""")
+def tampil_matriks(A, label=""):
+    st.html(f'<div class="hasil">{label}{kurung(A)}</div>')
 
 
 def isi_contoh(menu, data):
-    st.session_state["baru_diisi"] = (menu, data)
     if menu == "Determinan" or menu == "Invers":
         st.session_state[menu + "_n"] = len(data)
     elif menu == "SPL":
@@ -206,7 +167,8 @@ def baca_matriks(menu, masukan):
 
     if len(salah) > 0:
         st.error(pesan)
-        getar(",".join(salah), "border-color:#ff453a!important")
+        kotak = ",".join(salah)
+        st.html(f"<style>{kotak} {{ border-color: #ff453a !important }}</style>")
         return None
     return M
 
@@ -217,14 +179,14 @@ def tampil_periksa(benar, isi):
         st.success("Jawaban terbukti benar ✓")
     else:
         st.error("Jawaban tidak lolos pemeriksaan.")
-    st.html(f'<div class="langkah bukti">{isi}</div>')
+    st.html(f'<div class="langkah">{isi}</div>')
 
 
 def hasil_rref(M):
     A, langkah, pivot, tukar, hasil_kali = rref(M, len(M[0]))
     rank = len(pivot)
     st.success(f"Bentuk eselon baris tereduksi (rank = {rank})")
-    gelombang(A)
+    tampil_matriks(A)
     return langkah, f"RREF (rank = {rank}):\n{teks_matriks(A)}", ""
 
 
@@ -251,9 +213,9 @@ def hasil_determinan(M):
 
     st.subheader("Rincian determinan")
     isi = f"<p>Baris ditukar: {tukar} kali, jadi tandanya (−1)<sup>{tukar}</sup>.</p>"
-    isi += f'<p style="animation-delay:.3s">Pembagi pivot: {teks_pembagi}.</p>'
-    isi += f'<p style="animation-delay:.6s"><b>det(A) = (−1)<sup>{tukar}</sup> × {teks_faktor} = {det}</b></p>'
-    st.html(f'<div class="langkah bukti">{isi}</div>')
+    isi += f'<p>Pembagi pivot: {teks_pembagi}.</p>'
+    isi += f'<p><b>det(A) = (−1)<sup>{tukar}</sup> × {teks_faktor} = {det}</b></p>'
+    st.html(f'<div class="langkah">{isi}</div>')
     return langkah, f"det(A) = {det}\nRincian: (−1)^{tukar} × {teks_faktor} = {det}", ""
 
 
@@ -261,14 +223,13 @@ def hasil_invers(M):
     inv, langkah = invers(M)
     if inv is None:
         st.error("Matriks tidak punya invers karena singular (det = 0).")
-        getar("[data-testid=stAlertContainer]")
         return langkah, "Tidak punya invers", ""
 
     st.success("Invers matriks")
-    gelombang(inv, "<b><i>A</i><sup>−1</sup> =</b>")
+    tampil_matriks(inv, "<b><i>A</i><sup>−1</sup> =</b>")
     benar, kembali = periksa_invers(M, inv)
     isi = "<p>Matriks awal dikali inversnya harus menghasilkan matriks identitas.</p>"
-    isi += '<div class="hasil" style="animation-delay:.3s">'
+    isi += '<div class="hasil">'
     isi += f"<b><i>A</i> × <i>A</i><sup>−1</sup> =</b>{kurung(kembali)}</div>"
     tampil_periksa(benar, isi)
     return langkah, "Invers:\n" + teks_matriks(inv), "A × invers A:\n" + teks_matriks(kembali)
@@ -278,7 +239,6 @@ def hasil_spl(M):
     jenis, solusi, langkah = spl(M)
     if jenis == "tidak ada":
         st.error("SPL tidak punya solusi (ada baris 0 = k dengan k ≠ 0).")
-        getar("[data-testid=stAlertContainer]")
         tampil_grafik(M, jenis, solusi)
         return langkah, "SPL tidak punya solusi", ""
 
@@ -292,12 +252,6 @@ def hasil_spl(M):
         with st.container(key=f"x{i}"):
             st.markdown(f"**x{i + 1}** = {solusi[i]}")
         ringkas.append(f"x{i + 1} = {solusi[i]}")
-
-    nama = nama_animasi()
-    gaya = f"@keyframes {nama} {{ from {{ opacity: 0; transform: translateX(-18px) }} }}\n"
-    for i in range(len(solusi)):
-        gaya += f".st-key-x{i} {{ animation: {nama} .45s {i * 0.12:.2f}s backwards }}\n"
-    st.html(f"<style>{gaya}</style>")
 
     if jenis == "tak hingga":
         st.caption("Parameter r, s, t, u, v adalah bilangan real sembarang.")
@@ -329,7 +283,7 @@ def bukti_spl(M, solusi):
         else:
             tanda = "✗"
         teks = f"Persamaan {i + 1}: {teks} {tanda}"
-        isi += f'<p style="animation-delay:{(i + 1) * 0.3:.2f}s">{teks}</p>'
+        isi += f"<p>{teks}</p>"
         bukti += "\n" + teks
     tampil_periksa(benar, isi)
     return bukti

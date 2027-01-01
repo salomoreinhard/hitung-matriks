@@ -1,49 +1,11 @@
 # Salomo Reinhard - 140810250034
 # Proyek Aljabar Linier - B - 2026
 
-TOMBOL_TEMA = """<script>
+SKRIP_AWAL = """<script>
 (function () {
-  if (document.getElementById("tombol-tema")) {
-    return;
-  }
-  const html = document.documentElement;
-  const tombol = document.createElement("button");
-  tombol.id = "tombol-tema";
-  document.body.appendChild(tombol);
-
-  // "<" ditulis \\x3c karena st.html membuang script yang isinya ada tag
-  function ikon(isi) {
-    return '\\x3csvg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + isi + '\\x3c/svg>';
-  }
-  const bulan = ikon('\\x3cpath d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
-  const matahari = ikon('\\x3ccircle cx="12" cy="12" r="4"/>\\x3cpath d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
-
-  function pasangTema(gelap) {
-    html.classList.toggle("gelap", gelap);
-    tombol.innerHTML = gelap ? matahari : bulan;
-    tombol.title = gelap ? "Ganti ke terang" : "Ganti ke gelap";
-    localStorage.setItem("tema", gelap ? "gelap" : "terang");
-    // tema bawaan streamlit ikut diganti
-    localStorage.setItem("stActiveTheme-" + location.pathname + "-v2", gelap ? '"Dark"' : '"Light"');
-  }
-
-  pasangTema(localStorage.getItem("tema") === "gelap");
-
-  tombol.onclick = function () {
-    pasangTema(!html.classList.contains("gelap"));
-  };
-
-  // nyatet arah tab biar transisinya nyambung
-  document.addEventListener("pointerdown", function (e) {
-    const tab = e.target.closest('[role="tab"]');
-    if (!tab) {
-      return;
-    }
-    const lama = tab.parentElement.querySelector('[aria-selected="true"]');
-    if (tab !== lama) {
-      html.dataset.geser = tab.offsetLeft > lama.offsetLeft ? "kanan" : "kiri";
-    }
-  }, true);
+  // web selalu gelap, tema bawaan streamlit ikut dikunci
+  localStorage.removeItem("tema");
+  localStorage.setItem("stActiveTheme-" + location.pathname + "-v2", '"Dark"');
 })();
 </script>"""
 
@@ -109,10 +71,7 @@ export default function () {
         if (nomor === reduksi.length - 1 && i === j) {
           kelas = "pivot";
         }
-        if (sel.textContent !== angka) {
-          sel.textContent = angka;
-          kelas += " ganti";
-        }
+        sel.textContent = angka;
         sel.className = kelas;
       }
     }
@@ -133,21 +92,16 @@ export default function () {
   tampilReduksi(urutan);
 
   const aplikasi = document.querySelector(".stApp");
-  let timer = 0;
 
   function bukaBeranda() {
     layar.classList.remove("tutup");
     aplikasi.inert = true;
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      aplikasi.style.visibility = "hidden";
-    }, 550);
+    aplikasi.style.visibility = "hidden";
   }
 
   function tutupBeranda() {
     layar.classList.add("tutup");
     aplikasi.inert = false;
-    clearTimeout(timer);
     aplikasi.style.visibility = "";
   }
 
@@ -186,17 +140,8 @@ export default function ({ data, parentElement }) {
   function geserBaris(el, dari) {
     el.animate(
       [{ transform: "translateY(" + dari + "px)" }, { transform: "none" }],
-      { duration: 1000, easing: "cubic-bezier(.22,1,.36,1)" }
+      { duration: 600, easing: "ease-in-out" }
     );
-  }
-
-  function munculkanBaris(el) {
-    for (let j = 0; j < el.children.length; j++) {
-      el.children[j].animate(
-        [{ opacity: 0, transform: "translateY(26px) scale(.5)" }, { opacity: 1, transform: "none" }],
-        { duration: 520, delay: j * 75, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "backwards" }
-      );
-    }
   }
 
   function tampil(pakaiAnimasi) {
@@ -231,8 +176,6 @@ export default function ({ data, parentElement }) {
       const jarak = b.offsetTop - a.offsetTop;
       geserBaris(a, jarak);
       geserBaris(b, -jarak);
-    } else {
-      layar.querySelectorAll(".aktif").forEach(munculkanBaris);
     }
   }
 

@@ -3,10 +3,10 @@
 
 import streamlit as st
 
-from gaya import GAYA, GAYA_GELAP, JUDUL, IKON_TAB
-from skrip import TOMBOL_TEMA, BERANDA_JS
+from gaya import GAYA, JUDUL, IKON_TAB
+from skrip import SKRIP_AWAL, BERANDA_JS
 from tampilan import (
-    teks_matriks, animasi_contoh, pilih_ukuran, tombol_contoh, formulir, baca_matriks,
+    teks_matriks, pilih_ukuran, tombol_contoh, formulir, baca_matriks,
     hasil_rref, hasil_determinan, hasil_invers, hasil_spl, tombol_unduh, tampil_langkah,
 )
 
@@ -15,12 +15,6 @@ def panel(menu):
     m, n = pilih_ukuran(menu)
     tombol_contoh(menu)
     masukan, hitung = formulir(menu, m, n)
-
-    if "baru_diisi" in st.session_state:
-        menu_contoh, data = st.session_state["baru_diisi"]
-        if menu_contoh == menu:
-            del st.session_state["baru_diisi"]
-            animasi_contoh(menu, data)
 
     if not hitung:
         return
@@ -51,8 +45,7 @@ def panel(menu):
 st.set_page_config(page_title="Kalkulator Aljabar Linear", page_icon=IKON_TAB)
 st.markdown(GAYA, unsafe_allow_html=True)
 st.markdown(JUDUL, unsafe_allow_html=True)
-st.markdown(GAYA_GELAP, unsafe_allow_html=True)
-st.html(TOMBOL_TEMA, unsafe_allow_javascript=True)
+st.html(SKRIP_AWAL, unsafe_allow_javascript=True)
 
 beranda = st.components.v2.component("halaman_awal", html="<div></div>", js=BERANDA_JS)
 beranda(key="beranda")

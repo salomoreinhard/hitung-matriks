@@ -4,7 +4,7 @@ Kalkulator aljabar linear berbasis web untuk menghitung RREF, determinan, invers
 
 ## Buka aplikasi
 
-Link: (menyusul)
+Link: https://hitung-matriks.streamlit.app
 
 Kalau muncul halaman bahwa aplikasi sedang tidur, klik tombol "Yes, get this app back up!" lalu tunggu sebentar. Tidak perlu login.
 
@@ -23,7 +23,7 @@ Kalau muncul halaman bahwa aplikasi sedang tidur, klik tombol "Yes, get this app
 - Jawaban invers dan SPL diperiksa lagi oleh program.
 - SPL dengan 2 variabel dilengkapi grafik.
 - Hasil dan langkahnya bisa diunduh sebagai file `.txt`.
-- Ada riwayat 5 perhitungan terakhir dan mode gelap.
+- Ada riwayat 5 perhitungan terakhir.
 
 ## Cara pakai
 
@@ -50,7 +50,7 @@ Semua menu memakai eliminasi Gauss-Jordan yang ditulis sendiri di `hitung.py`, t
 | `tampilan.py` | formulir, hasil, dan langkah-langkah |
 | `grafik.py` | grafik SPL 2 variabel |
 | `gaya.py` | CSS |
-| `skrip.py` | JavaScript untuk halaman awal, tombol tema, dan pemutar langkah |
+| `skrip.py` | JavaScript untuk halaman awal dan pemutar langkah |
 | `requirements.txt` | library yang dipakai (hanya Streamlit) |
 
 ## Menjalankan di laptop
